@@ -168,12 +168,13 @@ function ensureMap(){
   map=L.map('map',{scrollWheelZoom:true});
   for(const k in TL)tiles[k]=L.tileLayer(TL[k][0],{attribution:TL[k][1],maxZoom:19,maxNativeZoom:TL[k][2]||19});
   tiles[base].addTo(map);
-  polys=rows.map(r=>{const xx=4725+25*r.x,yy=5425-25*r.y;
-    const c=[[xx,yy],[xx+25,yy],[xx+25,yy+25],[xx,yy+25]].map(([a,b])=>utmk(9e5+a*10,19e5+b*10));
-    const p=L.polygon(c,{stroke:false,smoothFactor:0}).addTo(map);
+  const LO=[...Array(21)].map((_,i)=>utmk(9e5+(4725+25*i)*10,19e5+52e3)[1]),LA=[...Array(21)].map((_,j)=>utmk(9e5+49750,19e5+(4950+25*j)*10)[0]);
+  polys=rows.map(r=>{const i=r.x,j=19-r.y;
+    const c=[[LA[j],LO[i]],[LA[j],LO[i+1]],[LA[j+1],LO[i+1]],[LA[j+1],LO[i]]];
+    const p=L.polygon(c,{stroke:false,smoothFactor:0,lineJoin:'miter'}).addTo(map);
     p.on('click',()=>pick(r.id));p.bindTooltip(()=>tipText(r.id),{sticky:true});return p});
-  const P=(a,b)=>utmk(9e5+a*10,19e5+b*10),lo={interactive:false,smoothFactor:0};
-  gl=L.layerGroup([...Array(21)].flatMap((_,i)=>[L.polyline([P(4725+25*i,4950),P(4725+25*i,5450)],lo),L.polyline([P(4725,4950+25*i),P(5225,4950+25*i)],lo)])).addTo(map);
+  const lo={interactive:false,smoothFactor:0};
+  gl=L.layerGroup([...Array(21)].flatMap((_,i)=>[L.polyline([[LA[0],LO[i]],[LA[20],LO[i]]],lo),L.polyline([[LA[i],LO[0]],[LA[i],LO[20]]],lo)])).addTo(map);
   map.fitBounds(L.featureGroup(polys).getBounds(),{padding:[8,8]});return true}
 function paintMap(mn,sp,n){
   if(!map)return;const o=1-opa/100;
