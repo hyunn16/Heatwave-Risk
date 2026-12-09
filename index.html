@@ -160,14 +160,14 @@ const utmk=(x,y)=>{const a=6378137,f=1/298.257222101,e2=f*(2-f),ep2=e2/(1-e2),k0
   const lon=l0+(D-(1+2*T1+C1)*D**3/6+(5-2*C1+28*T1-3*C1*C1+8*ep2+24*T1*T1)*D**5/120)/Math.cos(p1);
   return[lat*180/Math.PI,lon*180/Math.PI]};
 const tipText=id=>{const r=res.find(x=>x.id===id);return!r?'':r.ok?`${r.id} · R ${r.R.toFixed(3)} · ${r.rank}위`:`${r.id} · 제외`};
-const TL={light:['https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png','&copy; OpenStreetMap contributors &copy; CARTO'],
+const TL={light:['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}','Tiles &copy; Esri',16],
   osm:['https://tile.openstreetmap.org/{z}/{x}/{y}.png','&copy; OpenStreetMap contributors'],
   sat:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}','Tiles &copy; Esri']};
 function ensureMap(){
   if(map)return true;
   if(!window.L){$('map').innerHTML='<p class="msg">지도 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 새로고침해 주세요.</p>';return false}
   map=L.map('map',{scrollWheelZoom:true});
-  for(const k in TL)tiles[k]=L.tileLayer(TL[k][0],{attribution:TL[k][1],maxZoom:19,subdomains:'abcd'});
+  for(const k in TL)tiles[k]=L.tileLayer(TL[k][0],{attribution:TL[k][1],maxZoom:19,maxNativeZoom:TL[k][2]||19});
   tiles[base].addTo(map);
   polys=rows.map(r=>{const xx=4725+25*r.x,yy=5425-25*r.y;
     const c=[[xx,yy],[xx+25,yy],[xx+25,yy+25],[xx,yy+25]].map(([a,b])=>utmk(9e5+a*10,19e5+b*10));
